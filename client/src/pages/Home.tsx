@@ -1,43 +1,52 @@
 /**
- * Home Page - Diagram Editor
+ * Home Page
+ * Main diagram editor interface dengan sidebar, canvas, dan toolbar
  * 
  * Design: Enterprise Sophistication
- * - Sidebar + Canvas layout
+ * - Sidebar navigation
+ * - Full-screen canvas
  * - Floating toolbar
- * - Responsive dan smooth interactions
+ * - Import/Export dialogs
  */
 
-import { useEffect } from 'react';
-import { ReactFlowProvider } from 'reactflow';
+import { useState } from 'react';
 import Sidebar from '@/components/sidebar/Sidebar';
 import Canvas from '@/components/canvas/Canvas';
 import Toolbar from '@/components/toolbar/Toolbar';
-import { useDiagram } from '@/hooks/useDiagram';
+import ImportDialog from '@/components/panels/ImportDialog';
+import { useJsonImport } from '@/hooks/useJsonImport';
 
 export default function Home() {
-  const diagram = useDiagram();
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const { importJson, isLoading } = useJsonImport();
 
-  // Setup keyboard shortcuts on mount
-  useEffect(() => {
-    window.addEventListener('keydown', diagram.handleKeyDown);
-    return () => window.removeEventListener('keydown', diagram.handleKeyDown);
-  }, [diagram]);
+  const handleImport = async (jsonData: any) => {
+    try {
+      await importJson(jsonData, 'orgchart');
+    } catch (error) {
+      // Error handling is done in the hook
+      console.error('Import failed:', error);
+    }
+  };
 
   return (
-    <ReactFlowProvider>
-      <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
-        {/* Sidebar */}
-        <Sidebar />
+    <div className="flex h-screen w-screen overflow-hidden bg-background">
+      {/* Sidebar */}
+      <Sidebar />
 
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Canvas */}
-          <Canvas />
+      {/* Canvas */}
+      <Canvas />
 
-          {/* Floating Toolbar */}
-          <Toolbar />
-        </div>
-      </div>
-    </ReactFlowProvider>
+      {/* Toolbar */}
+      <Toolbar onImportClick={() => setImportDialogOpen(true)} />
+
+      {/* Import Dialog */}
+      <ImportDialog
+        open={importDialogOpen}
+        onOpenChange={setImportDialogOpen}
+        onImport={handleImport}
+        isLoading={isLoading}
+      />
+    </div>
   );
 }

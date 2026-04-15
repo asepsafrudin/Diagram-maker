@@ -20,6 +20,7 @@ import {
   Trash2,
   Copy,
   Keyboard,
+  Upload,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,9 +32,10 @@ import { cn } from '@/lib/utils';
 
 interface ToolbarProps {
   className?: string;
+  onImportClick?: () => void;
 }
 
-export default function Toolbar({ className }: ToolbarProps) {
+export default function Toolbar({ className, onImportClick }: ToolbarProps) {
   const diagram = useDiagram();
   const store = useDiagramStore();
 
@@ -119,8 +121,16 @@ export default function Toolbar({ className }: ToolbarProps) {
       ],
     },
     {
-      label: 'Export',
+      label: 'Import/Export',
       tools: [
+        {
+          id: 'import',
+          icon: <Upload className="w-4 h-4" />,
+          label: 'Import JSON',
+          shortcut: 'Ctrl+I',
+          onClick: onImportClick,
+          disabled: false,
+        },
         {
           id: 'export',
           icon: <Download className="w-4 h-4" />,
